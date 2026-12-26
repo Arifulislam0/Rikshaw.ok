@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>যানবাহন হাজিরা, মাসিক ও বার্ষিক হিস্ট্রি (৬০০ জন)</title>
+  <title>যানবাহন হাজিরা, মাসিক ও বার্ষিক হিস্ট্রি</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -38,7 +38,7 @@
     }
     header h1 { margin: 0; font-size: 18px; }
     .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .container { max-width: 1360px; margin: 16px auto; padding: 0 14px; }
+    .container { max-width: 1380px; margin: 16px auto; padding: 0 14px; }
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
@@ -90,6 +90,15 @@
       background: var(--badge-bg);
       font-size: 12px;
       font-weight: 600;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(255,255,255,0.14);
     }
     .panel {
       background: var(--card);
@@ -175,16 +184,34 @@
     .pill.ok { background: var(--green-bg); color: var(--green-txt); }
     .pill.no { background: var(--red-bg); color: var(--red-txt); }
     .note { font-size: 12px; color: var(--muted); }
+    footer {
+      margin-top: 24px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--navy-2); font-weight: 600; text-decoration: none; }
   </style>
 </head>
 <body>
   <header>
-    <h1>যানবাহন হাজিরা, মাসিক ও বার্ষিক হিস্ট্রি (সর্বোচ্চ ৬০০ জন)</h1>
+    <div>
+      <h1>যানবাহন হাজিরা, মাসিক ও বার্ষিক হিস্ট্রি</h1>
+      <div class="sync-pill" id="syncBadge">মোড: লোকাল (অফলাইন/ব্যাকআপ)</div>
+    </div>
     <div class="header-controls">
       <label style="font-size:13px;">মাস: <input type="month" id="monthPicker" /></label>
       <label style="font-size:13px;">তারিখ: <select id="dayPicker"></select></label>
       <button class="secondary sm" id="openDayReportBtn">ওই দিনের রিপোর্ট</button>
       <button class="secondary sm" id="openAnnualBtn">বার্ষিক হিসাব</button>
+      <button class="secondary sm" id="openSyncBtn">২ জনের লাইভ সিঙ্ক</button>
     </div>
   </header>
 
@@ -238,7 +265,7 @@
               <th>মাসিক মোট</th>
               <th>বার্ষিক মোট</th>
               <th>হিস্ট্রি (১–৩১)</th>
-              <th>মুছুন</th>
+              <th>অ্যাকশন</th>
             </tr>
           </thead>
           <tbody id="tbody"></tbody>
@@ -247,18 +274,27 @@
     </div>
 
     <p class="note">
-      টিপস: “+ নতুন চালক/গাড়ি” থেকে রিকশা, মিনি পিকাপ, অটো ভ্যান বা মিশুক গাড়ি বেছে নিয়ে যুক্ত করতে পারবেন। মাসের শেষে <strong>ব্যাকআপ (JSON)</strong> সেভ রাখলে পুরো বছরের হিসাব নিরাপদ থাকে।
+      তালিকায় ১ জন থাকলেও চলবে, আবার চাইলে যত খুশি যুক্ত করতে পারবেন। ভুল তথ্য থাকলে <strong>এডিট</strong> বাটন চেপে ঠিক করে নিন।
     </p>
   </div>
 
-  <!-- Add Driver Modal -->
-  <div class="modal" id="addModal" onclick="closeModal('addModal')">
+  <footer>
+    <div>ডেভেলপার সাপোর্ট: <strong>01981071493</strong></div>
+    <div>
+      <a href="tel:01981071493">কল করুন</a> ·
+      <a href="https://wa.me/8801981071493" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+  </footer>
+
+  <!-- Add / Edit Driver Modal -->
+  <div class="modal" id="driverModal" onclick="closeModal('driverModal')">
     <div class="modal-card" style="max-width:560px;" onclick="event.stopPropagation()">
-      <h3 style="margin-top:0;">নতুন চালক ও যানবাহন যুক্ত করুন</h3>
-      <form id="addDriverForm">
+      <h3 id="driverModalTitle" style="margin-top:0;">নতুন চালক ও যানবাহন যুক্ত করুন</h3>
+      <form id="driverForm">
+        <input type="hidden" id="editUid" />
         <div class="form-grid">
           <label>গাড়ির ধরন
-            <select id="newVehicleType" required>
+            <select id="drvVehicleType" required>
               <option value="রিকশা">রিকশা</option>
               <option value="মিনি পিকাপ">মিনি পিকাপ</option>
               <option value="অটো ভ্যান">অটো ভ্যান</option>
@@ -266,23 +302,51 @@
             </select>
           </label>
           <label>গাড়ি নং
-            <input type="text" id="newVehicleNo" placeholder="যেমন: ১০৪ বা পিকাপ-১২" required />
+            <input type="text" id="drvVehicleNo" placeholder="যেমন: ১০৪ বা পিকাপ-১২" required />
           </label>
           <label>নাম
-            <input type="text" id="newName" placeholder="চালকের নাম" required />
+            <input type="text" id="drvName" placeholder="চালকের নাম" required />
           </label>
           <label>মোবাইল নং
-            <input type="text" id="newPhone" placeholder="01XXXXXXXXX" />
+            <input type="text" id="drvPhone" placeholder="01XXXXXXXXX" />
           </label>
           <label style="grid-column:1 / -1;">ঠিকানা
-            <input type="text" id="newAddress" placeholder="গ্রাম, বাজার, উপজেলা" />
+            <input type="text" id="drvAddress" placeholder="গ্রাম, বাজার, উপজেলা" />
           </label>
         </div>
         <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="secondary" onclick="closeModal('addModal')">বাতিল</button>
+          <button type="button" class="secondary" onclick="closeModal('driverModal')">বাতিল</button>
           <button type="submit">সংরক্ষণ করুন</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Sync Config Modal (2+ users same link) -->
+  <div class="modal" id="syncModal" onclick="closeModal('syncModal')">
+    <div class="modal-card" style="max-width:580px;" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0;">একই লিংকে ২ জন একসাথে দেখার সেটিংস (Supabase)</h3>
+      <p class="note">
+        ২ জন আলাদা ডিভাইস থেকে একই লিংকে ঢুকে লাইভ হাজিরা ও এডিট দেখতে চাইলে ফ্রি <strong>Supabase</strong> প্রজেক্টের URL, Anon Key এবং একটি <strong>Room ID</strong> দিন। টেবিল: <code>attendance_rooms(room_id text primary key, payload jsonb, updated_at timestamptz)</code>।
+      </p>
+      <div class="form-grid">
+        <label style="grid-column:1 / -1;">Supabase Project URL
+          <input type="text" id="sbUrl" placeholder="https://xxxx.supabase.co" />
+        </label>
+        <label style="grid-column:1 / -1;">Supabase Anon Key
+          <input type="text" id="sbKey" placeholder="eyJ..." />
+        </label>
+        <label style="grid-column:1 / -1;">Room ID (২ জনের জন্য একই হতে হবে)
+          <input type="text" id="sbRoom" placeholder="kulia-riksha-2026" />
+        </label>
+      </div>
+      <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;">
+        <button type="button" class="secondary" id="clearSyncBtn">লোকাল মোডে ফিরুন</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="secondary" onclick="closeModal('syncModal')">বন্ধ</button>
+          <button type="button" id="saveSyncBtn">সংযুক্ত ও সিঙ্ক করুন</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -335,26 +399,26 @@
   </div>
 
   <script>
-    const MAX_DRIVERS = 600;
-    const STORAGE_KEY = "rickshaw_attendance_v3";
+    const STORAGE_KEY = "vehicle_attendance_v4";
+    const SYNC_KEY = "vehicle_attendance_sync_v1";
     const VEHICLE_TYPES = ["রিকশা", "মিনি পিকাপ", "অটো ভ্যান", "মিশুক গাড়ি"];
 
     const defaultDrivers = [
-      { id: "101", vehicleType: "রিকশা", name: "করিম মিয়া", phone: "01711-000001", address: "কুলিয়া বাজার, দেবহাটা", photo: "" },
-      { id: "201", vehicleType: "মিনি পিকাপ", name: "রহিম উদ্দিন", phone: "01812-000002", address: "পারুলিয়া, দেবহাটা", photo: "" },
-      { id: "301", vehicleType: "অটো ভ্যান", name: "জামাল হোসেন", phone: "01913-000003", address: "সখিপুর, দেবহাটা", photo: "" },
-      { id: "401", vehicleType: "মিশুক গাড়ি", name: "সফিকুল ইসলাম", phone: "01614-000004", address: "মোল্লাহাট, বাগেরহাট", photo: "" }
+      { uid: "u1", id: "101", vehicleType: "রিকশা", name: "করিম মিয়া", phone: "01711-000001", address: "কুলিয়া বাজার, দেবহাটা", photo: "" }
     ];
 
     let state = loadState();
+    let syncCfg = loadSyncCfg();
     let activeDay = String(new Date().getDate());
+    let pollTimer = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          parsed.drivers = (parsed.drivers || []).map(d => ({
+          parsed.drivers = (parsed.drivers || []).map((d, i) => ({
+            uid: d.uid || `u_${i}_${Date.now()}`,
             vehicleType: d.vehicleType || "রিকশা",
             ...d
           }));
@@ -363,11 +427,84 @@
       } catch (_) {}
       const now = new Date();
       const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      return { month: ym, drivers: defaultDrivers, attendance: {} };
+      return { month: ym, drivers: defaultDrivers, attendance: {}, updatedAt: Date.now() };
     }
 
-    function saveState() {
+    function loadSyncCfg() {
+      try { return JSON.parse(localStorage.getItem(SYNC_KEY) || "null"); }
+      catch (_) { return null; }
+    }
+
+    function saveLocal() {
+      state.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    async function pushCloud() {
+      if (!syncCfg?.url || !syncCfg?.key || !syncCfg?.room) return;
+      try {
+        const endpoint = `${syncCfg.url.replace(/\/+$/, "")}/rest/v1/attendance_rooms?on_conflict=room_id`;
+        await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": syncCfg.key,
+            "Authorization": `Bearer ${syncCfg.key}`,
+            "Prefer": "resolution=merge-duplicates"
+          },
+          body: JSON.stringify([{
+            room_id: syncCfg.room,
+            payload: state,
+            updated_at: new Date(state.updatedAt).toISOString()
+          }])
+        });
+        updateSyncBadge("সিঙ্ক যুক্ত (অনলাইন)");
+      } catch (_) {
+        updateSyncBadge("সিঙ্ক ত্রুটি — লোকাল সেভড");
+      }
+    }
+
+    async function pullCloud() {
+      if (!syncCfg?.url || !syncCfg?.key || !syncCfg?.room) return;
+      try {
+        const endpoint = `${syncCfg.url.replace(/\/+$/, "")}/rest/v1/attendance_rooms?room_id=eq.${encodeURIComponent(syncCfg.room)}&select=payload`;
+        const res = await fetch(endpoint, {
+          headers: {
+            "apikey": syncCfg.key,
+            "Authorization": `Bearer ${syncCfg.key}`
+          }
+        });
+        if (!res.ok) return;
+        const rows = await res.json();
+        const remote = rows?.[0]?.payload;
+        if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+          state = remote;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          document.getElementById("monthPicker").value = state.month;
+          populateDayPicker();
+          render();
+        }
+        updateSyncBadge(`লাইভ সিঙ্ক: ${syncCfg.room}`);
+      } catch (_) {}
+    }
+
+    function persist() {
+      saveLocal();
+      pushCloud();
+    }
+
+    function updateSyncBadge(text) {
+      document.getElementById("syncBadge").textContent = text;
+    }
+
+    function startPolling() {
+      clearInterval(pollTimer);
+      if (!syncCfg?.url || !syncCfg?.key || !syncCfg?.room) {
+        updateSyncBadge("মোড: লোকাল (অফলাইন/ব্যাকআপ)");
+        return;
+      }
+      pullCloud();
+      pollTimer = setInterval(pullCloud, 5000);
     }
 
     function daysInMonth(ym) {
@@ -390,17 +527,17 @@
       sel.value = activeDay;
     }
 
-    function getMonthRec(ym, driverId) {
+    function getMonthRec(ym, uid) {
       state.attendance[ym] ??= {};
-      state.attendance[ym][driverId] ??= {};
-      return state.attendance[ym][driverId];
+      state.attendance[ym][uid] ??= {};
+      return state.attendance[ym][uid];
     }
 
-    function getYearTotal(year, driverId) {
+    function getYearTotal(year, uid) {
       let sum = 0;
       for (let m = 1; m <= 12; m++) {
         const ym = `${year}-${String(m).padStart(2, "0")}`;
-        const rec = state.attendance[ym]?.[driverId] || {};
+        const rec = state.attendance[ym]?.[uid] || {};
         sum += Object.values(rec).filter(v => v === "P").length;
       }
       return sum;
@@ -439,18 +576,18 @@
       for (const d of state.drivers) {
         const t = d.vehicleType || "রিকশা";
         counts[t] = (counts[t] || 0) + 1;
-        const rec = getMonthRec(state.month, d.id);
+        const rec = getMonthRec(state.month, d.uid);
         const st = rec[activeDay] || "";
         if (st === "P") presentCount++;
         if (st === "A") absentCount++;
         monthSum += Object.values(rec).filter(v => v === "P").length;
-        yearSum += getYearTotal(year, d.id);
+        yearSum += getYearTotal(year, d.uid);
       }
 
       const filtered = state.drivers.filter(d => {
         const t = d.vehicleType || "রিকশা";
         if (vFilter !== "all" && t !== vFilter) return false;
-        const rec = getMonthRec(state.month, d.id);
+        const rec = getMonthRec(state.month, d.uid);
         const st = rec[activeDay] || "";
         const matchesQ = !q ||
           [t, d.id, d.name, d.phone, d.address].some(x => String(x || "").toLowerCase().includes(q));
@@ -462,10 +599,10 @@
       });
 
       for (const d of filtered) {
-        const rec = getMonthRec(state.month, d.id);
+        const rec = getMonthRec(state.month, d.uid);
         const st = rec[activeDay] || "";
         const monthTotal = Object.values(rec).filter(v => v === "P").length;
-        const yearTotal = getYearTotal(year, d.id);
+        const yearTotal = getYearTotal(year, d.uid);
 
         const tr = document.createElement("tr");
         if (st === "P") tr.classList.add("present");
@@ -479,23 +616,10 @@
         sel.onchange = () => {
           if (sel.value) rec[activeDay] = sel.value;
           else delete rec[activeDay];
-          saveState();
+          persist();
           render();
         };
         tickTd.appendChild(sel);
-
-        const typeTd = document.createElement("td");
-        const typeSel = document.createElement("select");
-        typeSel.style.padding = "4px 6px";
-        typeSel.style.fontSize = "12px";
-        typeSel.innerHTML = VEHICLE_TYPES.map(vt => `<option value="${vt}">${vt}</option>`).join("");
-        typeSel.value = d.vehicleType || "রিকশা";
-        typeSel.onchange = () => {
-          d.vehicleType = typeSel.value;
-          saveState();
-          render();
-        };
-        typeTd.appendChild(typeSel);
 
         const photoTd = document.createElement("td");
         if (d.photo) {
@@ -508,42 +632,47 @@
         const fileInp = document.createElement("input");
         fileInp.type = "file";
         fileInp.accept = "image/*";
-        fileInp.style.width = "84px";
+        fileInp.style.width = "82px";
         fileInp.onchange = () => {
           if (!fileInp.files[0]) return;
           compressPhoto(fileInp.files[0], url => {
             d.photo = url;
-            saveState();
+            persist();
             render();
           });
         };
         photoTd.appendChild(fileInp);
 
         const histTd = document.createElement("td");
-        const absentDays = [];
-        for (let i = 1; i <= maxD; i++) {
-          if (rec[String(i)] === "A") absentDays.push(i);
-        }
+        let absentDays = 0;
+        for (let i = 1; i <= maxD; i++) if (rec[String(i)] === "A") absentDays++;
         const histBtn = document.createElement("button");
         histBtn.className = "secondary sm";
-        histBtn.textContent = absentDays.length ? `হিস্ট্রি (✗ ${absentDays.length} দিন)` : "হিস্ট্রি দেখুন";
+        histBtn.textContent = absentDays ? `হিস্ট্রি (✗ ${absentDays})` : "হিস্ট্রি";
         histBtn.onclick = () => openHistoryModal(d);
         histTd.appendChild(histBtn);
 
-        const delTd = document.createElement("td");
+        const actTd = document.createElement("td");
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "এডিট";
+        editBtn.className = "secondary sm";
+        editBtn.style.marginRight = "4px";
+        editBtn.onclick = () => openEditModal(d);
+
         const delBtn = document.createElement("button");
         delBtn.textContent = "×";
         delBtn.className = "danger sm";
         delBtn.onclick = () => {
-          state.drivers = state.drivers.filter(x => x.id !== d.id);
-          saveState();
+          if (!confirm(`${d.name}-কে তালিকা থেকে মুছবেন?`)) return;
+          state.drivers = state.drivers.filter(x => x.uid !== d.uid);
+          persist();
           render();
         };
-        delTd.appendChild(delBtn);
+        actTd.append(editBtn, delBtn);
 
         tr.innerHTML = `
           <td></td>
-          <td></td>
+          <td><span class="badge">${esc(d.vehicleType || "রিকশা")}</span></td>
           <td><b>${esc(d.id)}</b></td>
           <td class="left"><b>${esc(d.name)}</b></td>
           <td>${esc(d.phone)}</td>
@@ -555,10 +684,9 @@
           <td></td>
         `;
         tr.children[0].replaceWith(tickTd);
-        tr.children[1].replaceWith(typeTd);
         tr.children[6].replaceWith(photoTd);
         tr.children[9].replaceWith(histTd);
-        tr.children[10].replaceWith(delTd);
+        tr.children[10].replaceWith(actTd);
         tbody.appendChild(tr);
       }
 
@@ -572,8 +700,47 @@
         .join(" · ");
     }
 
+    function openAddModal() {
+      document.getElementById("driverModalTitle").textContent = "নতুন চালক ও যানবাহন যুক্ত করুন";
+      document.getElementById("editUid").value = "";
+      document.getElementById("driverForm").reset();
+      document.getElementById("driverModal").classList.add("open");
+    }
+
+    function openEditModal(d) {
+      document.getElementById("driverModalTitle").textContent = "তথ্য এডিট করুন";
+      document.getElementById("editUid").value = d.uid;
+      document.getElementById("drvVehicleType").value = d.vehicleType || "রিকশা";
+      document.getElementById("drvVehicleNo").value = d.id || "";
+      document.getElementById("drvName").value = d.name || "";
+      document.getElementById("drvPhone").value = d.phone || "";
+      document.getElementById("drvAddress").value = d.address || "";
+      document.getElementById("driverModal").classList.add("open");
+    }
+
+    document.getElementById("driverForm").onsubmit = e => {
+      e.preventDefault();
+      const uid = document.getElementById("editUid").value;
+      const payload = {
+        vehicleType: document.getElementById("drvVehicleType").value,
+        id: document.getElementById("drvVehicleNo").value.trim(),
+        name: document.getElementById("drvName").value.trim(),
+        phone: document.getElementById("drvPhone").value.trim(),
+        address: document.getElementById("drvAddress").value.trim()
+      };
+      if (uid) {
+        const target = state.drivers.find(x => x.uid === uid);
+        if (target) Object.assign(target, payload);
+      } else {
+        state.drivers.push({ uid: `u_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, photo: "", ...payload });
+      }
+      persist();
+      closeModal("driverModal");
+      render();
+    };
+
     function openHistoryModal(driver) {
-      const rec = getMonthRec(state.month, driver.id);
+      const rec = getMonthRec(state.month, driver.uid);
       const maxD = daysInMonth(state.month);
       document.getElementById("historyTitle").textContent =
         `${driver.name} (${driver.vehicleType || "রিকশা"} #${driver.id}) — ${state.month} হিস্ট্রি`;
@@ -589,7 +756,7 @@
           const next = val === "" ? "P" : val === "P" ? "A" : "";
           if (next) rec[key] = next;
           else delete rec[key];
-          saveState();
+          persist();
           openHistoryModal(driver);
           render();
         };
@@ -605,7 +772,7 @@
       absEl.innerHTML = "";
       preEl.innerHTML = "";
       for (const d of state.drivers) {
-        const st = getMonthRec(state.month, d.id)[activeDay] || "";
+        const st = getMonthRec(state.month, d.uid)[activeDay] || "";
         const span = document.createElement("span");
         span.textContent = `[${d.vehicleType || "রিকশা"}] #${d.id} ${d.name}`;
         if (st === "A") { span.className = "pill no"; absEl.appendChild(span); }
@@ -625,7 +792,7 @@
         let sum = 0;
         const cells = months.map((_, idx) => {
           const ym = `${year}-${String(idx + 1).padStart(2, "0")}`;
-          const c = Object.values(state.attendance[ym]?.[d.id] || {}).filter(v => v === "P").length;
+          const c = Object.values(state.attendance[ym]?.[d.uid] || {}).filter(v => v === "P").length;
           sum += c;
           return `<td>${c}</td>`;
         }).join("");
@@ -652,7 +819,7 @@
     document.getElementById("monthPicker").onchange = e => {
       state.month = e.target.value;
       populateDayPicker();
-      saveState();
+      persist();
       render();
     };
     document.getElementById("dayPicker").onchange = e => { activeDay = e.target.value; render(); };
@@ -661,33 +828,40 @@
     document.getElementById("filterStatus").onchange = render;
     document.getElementById("openDayReportBtn").onclick = openDayReport;
     document.getElementById("openAnnualBtn").onclick = openAnnualModal;
-    document.getElementById("openAddModalBtn").onclick = () => {
-      if (state.drivers.length >= MAX_DRIVERS) return alert("সর্বোচ্চ ৬০০ জন চালক যুক্ত করা যাবে।");
-      document.getElementById("addDriverForm").reset();
-      document.getElementById("addModal").classList.add("open");
+    document.getElementById("openAddModalBtn").onclick = openAddModal;
+
+    document.getElementById("openSyncBtn").onclick = () => {
+      document.getElementById("sbUrl").value = syncCfg?.url || "";
+      document.getElementById("sbKey").value = syncCfg?.key || "";
+      document.getElementById("sbRoom").value = syncCfg?.room || "";
+      document.getElementById("syncModal").classList.add("open");
     };
 
-    document.getElementById("addDriverForm").onsubmit = e => {
-      e.preventDefault();
-      state.drivers.push({
-        vehicleType: document.getElementById("newVehicleType").value,
-        id: document.getElementById("newVehicleNo").value.trim(),
-        name: document.getElementById("newName").value.trim(),
-        phone: document.getElementById("newPhone").value.trim(),
-        address: document.getElementById("newAddress").value.trim(),
-        photo: ""
-      });
-      saveState();
-      closeModal("addModal");
-      render();
+    document.getElementById("saveSyncBtn").onclick = () => {
+      const url = document.getElementById("sbUrl").value.trim();
+      const key = document.getElementById("sbKey").value.trim();
+      const room = document.getElementById("sbRoom").value.trim();
+      if (!url || !key || !room) return alert("URL, Anon Key এবং Room ID দিন।");
+      syncCfg = { url, key, room };
+      localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg));
+      closeModal("syncModal");
+      startPolling();
+      pushCloud();
+    };
+
+    document.getElementById("clearSyncBtn").onclick = () => {
+      syncCfg = null;
+      localStorage.removeItem(SYNC_KEY);
+      closeModal("syncModal");
+      startPolling();
     };
 
     document.getElementById("exportCsvBtn").onclick = () => {
       const year = state.month.split("-")[0];
       const rows = [["গাড়ির ধরন","গাড়ি নং","নাম","মোবাইল","ঠিকানা","মাসিক হাজিরা","বার্ষিক হাজিরা"]];
       for (const d of state.drivers) {
-        const mSum = Object.values(getMonthRec(state.month, d.id)).filter(v => v === "P").length;
-        const ySum = getYearTotal(year, d.id);
+        const mSum = Object.values(getMonthRec(state.month, d.uid)).filter(v => v === "P").length;
+        const ySum = getYearTotal(year, d.uid);
         rows.push([d.vehicleType || "রিকশা", d.id, d.name, d.phone, d.address, mSum, ySum]);
       }
       const csv = "\uFEFF" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
@@ -710,8 +884,12 @@
       reader.onload = () => {
         try {
           state = JSON.parse(reader.result);
-          state.drivers = (state.drivers || []).map(d => ({ vehicleType: d.vehicleType || "রিকশা", ...d }));
-          saveState();
+          state.drivers = (state.drivers || []).map((d, i) => ({
+            uid: d.uid || `u_${i}_${Date.now()}`,
+            vehicleType: d.vehicleType || "রিকশা",
+            ...d
+          }));
+          persist();
           document.getElementById("monthPicker").value = state.month;
           populateDayPicker();
           render();
@@ -724,10 +902,12 @@
       if (!confirm("সব লোকাল ডেটা মুছে ডেমো তালিকায় ফিরবেন?")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
+      persist();
       populateDayPicker();
       render();
     };
 
+    startPolling();
     render();
   </script>
 </body>
