@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>রিকসা হাজিরা ও প্রোফাইল (৬০০ জন)</title>
+  <title>যানবাহন হাজিরা, মাসিক ও বার্ষিক হিস্ট্রি (৬০০ জন)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -17,6 +17,7 @@
       --green-txt: #166534;
       --red-bg: #fee2e2;
       --red-txt: #991b1b;
+      --badge-bg: #e2e8f0;
     }
     * { box-sizing: border-box; }
     body {
@@ -28,7 +29,7 @@
     header {
       background: var(--navy);
       color: #fff;
-      padding: 16px 20px;
+      padding: 14px 20px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -36,10 +37,11 @@
       justify-content: space-between;
     }
     header h1 { margin: 0; font-size: 18px; }
-    .container { max-width: 1280px; margin: 16px auto; padding: 0 14px; }
+    .header-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .container { max-width: 1360px; margin: 16px auto; padding: 0 14px; }
     .stats {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -70,7 +72,7 @@
       background: #fff;
       color: var(--text);
     }
-    input[type="search"] { min-width: 240px; flex: 1; }
+    input[type="search"] { min-width: 210px; flex: 1; }
     button {
       cursor: pointer;
       background: var(--navy-2);
@@ -80,13 +82,23 @@
     }
     button.secondary { background: #e2e8f0; color: var(--text); }
     button.danger { background: #b91c1c; }
+    button.sm { padding: 5px 8px; font-size: 12px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      font-size: 12px;
+      font-weight: 600;
+    }
     .panel {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+      margin-bottom: 14px;
     }
-    .table-wrap { overflow-x: auto; max-height: 70vh; }
+    .table-wrap { overflow-x: auto; max-height: 65vh; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td {
       border: 1px solid var(--border);
@@ -112,11 +124,12 @@
       cursor: pointer;
       border: 1px solid var(--border);
       vertical-align: middle;
+      margin-right: 4px;
     }
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.72);
       display: none;
       align-items: center;
       justify-content: center;
@@ -127,45 +140,81 @@
     .modal-card {
       background: #fff;
       border-radius: 12px;
-      max-width: 460px;
+      max-width: 820px;
       width: 100%;
-      padding: 16px;
-      text-align: center;
+      max-height: 88vh;
+      overflow: auto;
+      padding: 18px;
     }
-    .modal-card img {
-      max-width: 100%;
-      max-height: 65vh;
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .form-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .day-box {
+      border: 1px solid var(--border);
       border-radius: 8px;
-      object-fit: contain;
+      padding: 8px 6px;
+      text-align: center;
+      font-size: 12px;
+      cursor: pointer;
+      background: #f8fafc;
     }
-    .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .day-box.P { background: var(--green-bg); color: var(--green-txt); font-weight: 700; }
+    .day-box.A { background: var(--red-bg); color: var(--red-txt); font-weight: 700; }
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill { padding: 4px 8px; border-radius: 999px; font-size: 12px; border: 1px solid var(--border); }
+    .pill.ok { background: var(--green-bg); color: var(--green-txt); }
+    .pill.no { background: var(--red-bg); color: var(--red-txt); }
+    .note { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
   <header>
-    <h1>রিকসা চালক হাজিরা ও প্রোফাইল (সর্বোচ্চ ৬০০ জন)</h1>
-    <div>
-      <input type="month" id="monthPicker" />
+    <h1>যানবাহন হাজিরা, মাসিক ও বার্ষিক হিস্ট্রি (সর্বোচ্চ ৬০০ জন)</h1>
+    <div class="header-controls">
+      <label style="font-size:13px;">মাস: <input type="month" id="monthPicker" /></label>
+      <label style="font-size:13px;">তারিখ: <select id="dayPicker"></select></label>
+      <button class="secondary sm" id="openDayReportBtn">ওই দিনের রিপোর্ট</button>
+      <button class="secondary sm" id="openAnnualBtn">বার্ষিক হিসাব</button>
     </div>
   </header>
 
   <div class="container">
     <div class="stats">
       <div class="stat"><div class="label">মোট চালক</div><div class="val" id="statTotal">0</div></div>
-      <div class="stat"><div class="label">আজ হাজির (✔)</div><div class="val" id="statPresent">0</div></div>
-      <div class="stat"><div class="label">আজ অনুপস্থিত (✗)</div><div class="val" id="statAbsent">0</div></div>
+      <div class="stat"><div class="label">নির্বাচিত দিনে হাজির (✔)</div><div class="val" id="statPresent">0</div></div>
+      <div class="stat"><div class="label">নির্বাচিত দিনে অনুপস্থিত (✗)</div><div class="val" id="statAbsent">0</div></div>
       <div class="stat"><div class="label">মাসিক মোট হাজিরা</div><div class="val" id="statMonthSum">0</div></div>
+      <div class="stat"><div class="label">বার্ষিক মোট হাজিরা</div><div class="val" id="statYearSum">0</div></div>
+      <div class="stat"><div class="label">ধরনভিত্তিক সংখ্যা</div><div class="val" id="statTypes" style="font-size:13px;line-height:1.45;">—</div></div>
     </div>
 
     <div class="toolbar">
-      <input type="search" id="searchInput" placeholder="রিকসা নং, নাম বা মোবাইল দিয়ে খুঁজুন..." />
+      <input type="search" id="searchInput" placeholder="গাড়ির নং, ধরন, নাম, মোবাইল বা ঠিকানা দিয়ে খুঁজুন..." />
+      <select id="filterVehicle">
+        <option value="all">সব গাড়ি</option>
+        <option value="রিকশা">রিকশা</option>
+        <option value="মিনি পিকাপ">মিনি পিকাপ</option>
+        <option value="অটো ভ্যান">অটো ভ্যান</option>
+        <option value="মিশুক গাড়ি">মিশুক গাড়ি</option>
+      </select>
       <select id="filterStatus">
-        <option value="all">সবাই</option>
-        <option value="present">আজ হাজির (✔)</option>
-        <option value="absent">আজ অনুপস্থিত (✗)</option>
+        <option value="all">সব হাজিরা</option>
+        <option value="present">নির্বাচিত দিনে হাজির (✔)</option>
+        <option value="absent">নির্বাচিত দিনে অনুপস্থিত (✗)</option>
         <option value="unmarked">টিক দেওয়া হয়নি</option>
       </select>
-      <button id="addDriverBtn">+ নতুন চালক (৬০০ পর্যন্ত)</button>
+      <button id="openAddModalBtn">+ নতুন চালক/গাড়ি</button>
+      <button class="secondary" id="exportCsvBtn">CSV রিপোর্ট</button>
       <button class="secondary" id="exportJsonBtn">ব্যাকআপ (JSON)</button>
       <label class="secondary" style="padding:8px 10px;border-radius:8px;cursor:pointer;font-size:14px;">
         রিস্টোর
@@ -179,13 +228,15 @@
         <table>
           <thead>
             <tr>
-              <th>আজকের টিক</th>
-              <th>রিকসা নং</th>
+              <th>হাজিরা</th>
+              <th>গাড়ির ধরন</th>
+              <th>গাড়ি নং</th>
               <th class="left">নাম</th>
               <th>মোবাইল</th>
               <th class="left">ঠিকানা</th>
               <th>ছবি</th>
               <th>মাসিক মোট</th>
+              <th>বার্ষিক মোট</th>
               <th>হিস্ট্রি (১–৩১)</th>
               <th>মুছুন</th>
             </tr>
@@ -196,60 +247,163 @@
     </div>
 
     <p class="note">
-      নোট: ডেটা আপাতত আপনার ব্রাউজারের <code>localStorage</code>-এ সেভ হয়। পাবলিক GitHub রিপোজিটরিতে চালকদের আসল মোবাইল, ঠিকানা ও ছবি আপলোড করবেন না; স্থায়ীভাবে সবার জন্য সেভ করতে চাইলে Firebase/Supabase বা ব্যাকএন্ড যুক্ত করুন।
+      টিপস: “+ নতুন চালক/গাড়ি” থেকে রিকশা, মিনি পিকাপ, অটো ভ্যান বা মিশুক গাড়ি বেছে নিয়ে যুক্ত করতে পারবেন। মাসের শেষে <strong>ব্যাকআপ (JSON)</strong> সেভ রাখলে পুরো বছরের হিসাব নিরাপদ থাকে।
     </p>
   </div>
 
-  <div class="modal" id="photoModal" onclick="closeModal()">
+  <!-- Add Driver Modal -->
+  <div class="modal" id="addModal" onclick="closeModal('addModal')">
+    <div class="modal-card" style="max-width:560px;" onclick="event.stopPropagation()">
+      <h3 style="margin-top:0;">নতুন চালক ও যানবাহন যুক্ত করুন</h3>
+      <form id="addDriverForm">
+        <div class="form-grid">
+          <label>গাড়ির ধরন
+            <select id="newVehicleType" required>
+              <option value="রিকশা">রিকশা</option>
+              <option value="মিনি পিকাপ">মিনি পিকাপ</option>
+              <option value="অটো ভ্যান">অটো ভ্যান</option>
+              <option value="মিশুক গাড়ি">মিশুক গাড়ি</option>
+            </select>
+          </label>
+          <label>গাড়ি নং
+            <input type="text" id="newVehicleNo" placeholder="যেমন: ১০৪ বা পিকাপ-১২" required />
+          </label>
+          <label>নাম
+            <input type="text" id="newName" placeholder="চালকের নাম" required />
+          </label>
+          <label>মোবাইল নং
+            <input type="text" id="newPhone" placeholder="01XXXXXXXXX" />
+          </label>
+          <label style="grid-column:1 / -1;">ঠিকানা
+            <input type="text" id="newAddress" placeholder="গ্রাম, বাজার, উপজেলা" />
+          </label>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" class="secondary" onclick="closeModal('addModal')">বাতিল</button>
+          <button type="submit">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Modal -->
+  <div class="modal" id="photoModal" onclick="closeModal('photoModal')">
+    <div class="modal-card" style="max-width:460px;text-align:center;" onclick="event.stopPropagation()">
+      <h3 id="photoTitle" style="margin-top:0;"></h3>
+      <img id="photoImg" alt="Driver Photo" style="max-width:100%;max-height:65vh;border-radius:8px;" />
+      <div style="margin-top:12px;"><button class="secondary" onclick="closeModal('photoModal')">বন্ধ করুন</button></div>
+    </div>
+  </div>
+
+  <!-- Driver History Modal -->
+  <div class="modal" id="historyModal" onclick="closeModal('historyModal')">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <h3 id="modalTitle" style="margin-top:0;"></h3>
-      <img id="modalImg" alt="Driver Photo" />
-      <div style="margin-top:12px;">
-        <button class="secondary" onclick="closeModal()">বন্ধ করুন</button>
+      <h3 id="historyTitle" style="margin-top:0;"></h3>
+      <p class="note">প্রতিটি তারিখের বক্সে ক্লিক করলে চক্রাকারে <strong>খালি → ✔ → ✗</strong> হবে।</p>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="margin-top:14px;text-align:right;">
+        <button class="secondary" onclick="closeModal('historyModal')">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Day Report Modal -->
+  <div class="modal" id="dayReportModal" onclick="closeModal('dayReportModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="dayReportTitle" style="margin-top:0;"></h3>
+      <h4>যারা আসেনি (✗)</h4>
+      <div class="pill-list" id="absentList"></div>
+      <h4 style="margin-top:14px;">যারা এসেছে (✔)</h4>
+      <div class="pill-list" id="presentList"></div>
+      <div style="margin-top:14px;text-align:right;">
+        <button class="secondary" onclick="closeModal('dayReportModal')">বন্ধ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Annual Modal -->
+  <div class="modal" id="annualModal" onclick="closeModal('annualModal')">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <h3 id="annualTitle" style="margin-top:0;"></h3>
+      <div class="table-wrap" style="max-height:55vh;">
+        <table id="annualTable"></table>
+      </div>
+      <div style="margin-top:14px;text-align:right;">
+        <button class="secondary" onclick="closeModal('annualModal')">বন্ধ করুন</button>
       </div>
     </div>
   </div>
 
   <script>
     const MAX_DRIVERS = 600;
-    const STORAGE_KEY = "rickshaw_attendance_v1";
+    const STORAGE_KEY = "rickshaw_attendance_v3";
+    const VEHICLE_TYPES = ["রিকশা", "মিনি পিকাপ", "অটো ভ্যান", "মিশুক গাড়ি"];
 
     const defaultDrivers = [
-      { id: "101", name: "করিম মিয়া", phone: "01711-000001", address: "কুলিয়া বাজার, দেবহাটা", photo: "" },
-      { id: "102", name: "রহিম উদ্দিন", phone: "01812-000002", address: "পারুলিয়া, দেবহাটা", photo: "" },
-      { id: "103", name: "জামাল হোসেন", phone: "01913-000003", address: "সখিপুর, দেবহাটা", photo: "" }
+      { id: "101", vehicleType: "রিকশা", name: "করিম মিয়া", phone: "01711-000001", address: "কুলিয়া বাজার, দেবহাটা", photo: "" },
+      { id: "201", vehicleType: "মিনি পিকাপ", name: "রহিম উদ্দিন", phone: "01812-000002", address: "পারুলিয়া, দেবহাটা", photo: "" },
+      { id: "301", vehicleType: "অটো ভ্যান", name: "জামাল হোসেন", phone: "01913-000003", address: "সখিপুর, দেবহাটা", photo: "" },
+      { id: "401", vehicleType: "মিশুক গাড়ি", name: "সফিকুল ইসলাম", phone: "01614-000004", address: "মোল্লাহাট, বাগেরহাট", photo: "" }
     ];
 
     let state = loadState();
+    let activeDay = String(new Date().getDate());
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          parsed.drivers = (parsed.drivers || []).map(d => ({
+            vehicleType: d.vehicleType || "রিকশা",
+            ...d
+          }));
+          return parsed;
+        }
       } catch (_) {}
       const now = new Date();
       const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      return {
-        month: ym,
-        drivers: defaultDrivers,
-        attendance: {} // { [ym]: { [driverId]: { [day]: "P" | "A" } } }
-      };
+      return { month: ym, drivers: defaultDrivers, attendance: {} };
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function getTodayDay() {
-      const now = new Date();
-      const currentYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      return state.month === currentYM ? String(now.getDate()) : "1";
+    function daysInMonth(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m, 0).getDate();
     }
 
-    function getMonthAttendance(driverId) {
-      state.attendance[state.month] ??= {};
-      state.attendance[state.month][driverId] ??= {};
-      return state.attendance[state.month][driverId];
+    function populateDayPicker() {
+      const totalDays = daysInMonth(state.month);
+      const sel = document.getElementById("dayPicker");
+      const prev = Number(activeDay) || 1;
+      sel.innerHTML = "";
+      for (let d = 1; d <= totalDays; d++) {
+        const opt = document.createElement("option");
+        opt.value = String(d);
+        opt.textContent = `${String(d).padStart(2, "0")} তারিখ`;
+        sel.appendChild(opt);
+      }
+      activeDay = String(Math.min(prev, totalDays));
+      sel.value = activeDay;
+    }
+
+    function getMonthRec(ym, driverId) {
+      state.attendance[ym] ??= {};
+      state.attendance[ym][driverId] ??= {};
+      return state.attendance[ym][driverId];
+    }
+
+    function getYearTotal(year, driverId) {
+      let sum = 0;
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${year}-${String(m).padStart(2, "0")}`;
+        const rec = state.attendance[ym]?.[driverId] || {};
+        sum += Object.values(rec).filter(v => v === "P").length;
+      }
+      return sum;
     }
 
     function compressPhoto(file, cb) {
@@ -272,74 +426,93 @@
 
     function render() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filter = document.getElementById("filterStatus").value;
-      const today = getTodayDay();
+      const vFilter = document.getElementById("filterVehicle").value;
+      const sFilter = document.getElementById("filterStatus").value;
+      const year = state.month.split("-")[0];
+      const maxD = daysInMonth(state.month);
       const tbody = document.getElementById("tbody");
       tbody.innerHTML = "";
 
-      let presentCount = 0, absentCount = 0, monthSum = 0;
+      let presentCount = 0, absentCount = 0, monthSum = 0, yearSum = 0;
+      const counts = Object.fromEntries(VEHICLE_TYPES.map(t => [t, 0]));
 
-      const filtered = state.drivers.filter(d => {
-        const rec = getMonthAttendance(d.id);
-        const todayStatus = rec[today] || "";
-        const matchesQ = !q ||
-          String(d.id).toLowerCase().includes(q) ||
-          String(d.name).toLowerCase().includes(q) ||
-          String(d.phone).toLowerCase().includes(q) ||
-          String(d.address).toLowerCase().includes(q);
-        if (!matchesQ) return false;
-        if (filter === "present") return todayStatus === "P";
-        if (filter === "absent") return todayStatus === "A";
-        if (filter === "unmarked") return !todayStatus;
-        return true;
-      });
-
-      state.drivers.forEach(d => {
-        const rec = getMonthAttendance(d.id);
-        const st = rec[today] || "";
+      for (const d of state.drivers) {
+        const t = d.vehicleType || "রিকশা";
+        counts[t] = (counts[t] || 0) + 1;
+        const rec = getMonthRec(state.month, d.id);
+        const st = rec[activeDay] || "";
         if (st === "P") presentCount++;
         if (st === "A") absentCount++;
         monthSum += Object.values(rec).filter(v => v === "P").length;
+        yearSum += getYearTotal(year, d.id);
+      }
+
+      const filtered = state.drivers.filter(d => {
+        const t = d.vehicleType || "রিকশা";
+        if (vFilter !== "all" && t !== vFilter) return false;
+        const rec = getMonthRec(state.month, d.id);
+        const st = rec[activeDay] || "";
+        const matchesQ = !q ||
+          [t, d.id, d.name, d.phone, d.address].some(x => String(x || "").toLowerCase().includes(q));
+        if (!matchesQ) return false;
+        if (sFilter === "present") return st === "P";
+        if (sFilter === "absent") return st === "A";
+        if (sFilter === "unmarked") return !st;
+        return true;
       });
 
       for (const d of filtered) {
-        const rec = getMonthAttendance(d.id);
-        const todayStatus = rec[today] || "";
-        const totalDays = Object.values(rec).filter(v => v === "P").length;
+        const rec = getMonthRec(state.month, d.id);
+        const st = rec[activeDay] || "";
+        const monthTotal = Object.values(rec).filter(v => v === "P").length;
+        const yearTotal = getYearTotal(year, d.id);
 
         const tr = document.createElement("tr");
-        if (todayStatus === "P") tr.classList.add("present");
-        if (todayStatus === "A") tr.classList.add("absent");
+        if (st === "P") tr.classList.add("present");
+        if (st === "A") tr.classList.add("absent");
 
         const tickTd = document.createElement("td");
         tickTd.className = "status-cell";
         const sel = document.createElement("select");
         sel.innerHTML = `<option value="">-</option><option value="P">✔</option><option value="A">✗</option>`;
-        sel.value = todayStatus;
+        sel.value = st;
         sel.onchange = () => {
-          if (sel.value) rec[today] = sel.value;
-          else delete rec[today];
+          if (sel.value) rec[activeDay] = sel.value;
+          else delete rec[activeDay];
           saveState();
           render();
         };
         tickTd.appendChild(sel);
+
+        const typeTd = document.createElement("td");
+        const typeSel = document.createElement("select");
+        typeSel.style.padding = "4px 6px";
+        typeSel.style.fontSize = "12px";
+        typeSel.innerHTML = VEHICLE_TYPES.map(vt => `<option value="${vt}">${vt}</option>`).join("");
+        typeSel.value = d.vehicleType || "রিকশা";
+        typeSel.onchange = () => {
+          d.vehicleType = typeSel.value;
+          saveState();
+          render();
+        };
+        typeTd.appendChild(typeSel);
 
         const photoTd = document.createElement("td");
         if (d.photo) {
           const img = document.createElement("img");
           img.src = d.photo;
           img.className = "thumb";
-          img.onclick = () => openModal(d.name, d.photo);
+          img.onclick = () => openPhoto(`${d.name} (${d.vehicleType || "রিকশা"})`, d.photo);
           photoTd.appendChild(img);
         }
         const fileInp = document.createElement("input");
         fileInp.type = "file";
         fileInp.accept = "image/*";
-        fileInp.style.width = "90px";
+        fileInp.style.width = "84px";
         fileInp.onchange = () => {
           if (!fileInp.files[0]) return;
-          compressPhoto(fileInp.files[0], dataUrl => {
-            d.photo = dataUrl;
+          compressPhoto(fileInp.files[0], url => {
+            d.photo = url;
             saveState();
             render();
           });
@@ -347,19 +520,20 @@
         photoTd.appendChild(fileInp);
 
         const histTd = document.createElement("td");
-        const daysStr = Array.from({ length: 31 }, (_, i) => {
-          const day = String(i + 1);
-          return rec[day] === "P" ? `${day}:✔` : rec[day] === "A" ? `${day}:✗` : "";
-        }).filter(Boolean).join(", ");
-        histTd.textContent = daysStr || "—";
-        histTd.style.maxWidth = "220px";
-        histTd.style.overflow = "hidden";
-        histTd.style.textOverflow = "ellipsis";
+        const absentDays = [];
+        for (let i = 1; i <= maxD; i++) {
+          if (rec[String(i)] === "A") absentDays.push(i);
+        }
+        const histBtn = document.createElement("button");
+        histBtn.className = "secondary sm";
+        histBtn.textContent = absentDays.length ? `হিস্ট্রি (✗ ${absentDays.length} দিন)` : "হিস্ট্রি দেখুন";
+        histBtn.onclick = () => openHistoryModal(d);
+        histTd.appendChild(histBtn);
 
         const delTd = document.createElement("td");
         const delBtn = document.createElement("button");
         delBtn.textContent = "×";
-        delBtn.className = "danger";
+        delBtn.className = "danger sm";
         delBtn.onclick = () => {
           state.drivers = state.drivers.filter(x => x.id !== d.id);
           saveState();
@@ -369,19 +543,22 @@
 
         tr.innerHTML = `
           <td></td>
-          <td><b>${escapeHtml(d.id)}</b></td>
-          <td class="left"><b>${escapeHtml(d.name)}</b></td>
-          <td>${escapeHtml(d.phone)}</td>
-          <td class="left">${escapeHtml(d.address)}</td>
           <td></td>
-          <td><b>${totalDays}</b></td>
+          <td><b>${esc(d.id)}</b></td>
+          <td class="left"><b>${esc(d.name)}</b></td>
+          <td>${esc(d.phone)}</td>
+          <td class="left">${esc(d.address)}</td>
+          <td></td>
+          <td><b>${monthTotal}</b></td>
+          <td><b>${yearTotal}</b></td>
           <td></td>
           <td></td>
         `;
         tr.children[0].replaceWith(tickTd);
-        tr.children[5].replaceWith(photoTd);
-        tr.children[7].replaceWith(histTd);
-        tr.children[8].replaceWith(delTd);
+        tr.children[1].replaceWith(typeTd);
+        tr.children[6].replaceWith(photoTd);
+        tr.children[9].replaceWith(histTd);
+        tr.children[10].replaceWith(delTd);
         tbody.appendChild(tr);
       }
 
@@ -389,67 +566,156 @@
       document.getElementById("statPresent").textContent = presentCount;
       document.getElementById("statAbsent").textContent = absentCount;
       document.getElementById("statMonthSum").textContent = monthSum;
+      document.getElementById("statYearSum").textContent = yearSum;
+      document.getElementById("statTypes").innerHTML = VEHICLE_TYPES
+        .map(t => `${t}: <b>${counts[t] || 0}</b>`)
+        .join(" · ");
     }
 
-    function escapeHtml(s) {
+    function openHistoryModal(driver) {
+      const rec = getMonthRec(state.month, driver.id);
+      const maxD = daysInMonth(state.month);
+      document.getElementById("historyTitle").textContent =
+        `${driver.name} (${driver.vehicleType || "রিকশা"} #${driver.id}) — ${state.month} হিস্ট্রি`;
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+      for (let d = 1; d <= maxD; d++) {
+        const key = String(d);
+        const val = rec[key] || "";
+        const box = document.createElement("div");
+        box.className = `day-box ${val}`;
+        box.innerHTML = `<div>${String(d).padStart(2, "0")} তারিখ</div><div>${val === "P" ? "✔ হাজির" : val === "A" ? "✗ অনুপস্থিত" : "—"}</div>`;
+        box.onclick = () => {
+          const next = val === "" ? "P" : val === "P" ? "A" : "";
+          if (next) rec[key] = next;
+          else delete rec[key];
+          saveState();
+          openHistoryModal(driver);
+          render();
+        };
+        grid.appendChild(box);
+      }
+      document.getElementById("historyModal").classList.add("open");
+    }
+
+    function openDayReport() {
+      document.getElementById("dayReportTitle").textContent = `${state.month}-${String(activeDay).padStart(2, "0")} তারিখের হাজিরা রিপোর্ট`;
+      const absEl = document.getElementById("absentList");
+      const preEl = document.getElementById("presentList");
+      absEl.innerHTML = "";
+      preEl.innerHTML = "";
+      for (const d of state.drivers) {
+        const st = getMonthRec(state.month, d.id)[activeDay] || "";
+        const span = document.createElement("span");
+        span.textContent = `[${d.vehicleType || "রিকশা"}] #${d.id} ${d.name}`;
+        if (st === "A") { span.className = "pill no"; absEl.appendChild(span); }
+        if (st === "P") { span.className = "pill ok"; preEl.appendChild(span); }
+      }
+      if (!absEl.children.length) absEl.innerHTML = `<span class="note">কেউ অনুপস্থিত হিসেবে মার্ক করা নেই।</span>`;
+      if (!preEl.children.length) preEl.innerHTML = `<span class="note">কেউ হাজির হিসেবে মার্ক করা নেই।</span>`;
+      document.getElementById("dayReportModal").classList.add("open");
+    }
+
+    function openAnnualModal() {
+      const year = state.month.split("-")[0];
+      document.getElementById("annualTitle").textContent = `${year} সালের মাসিক হাজিরা সারসংক্ষেপ`;
+      const months = ["জানু","ফেব্রু","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টে","অক্টো","নভে","ডিসে"];
+      let html = `<thead><tr><th>ধরন</th><th>নং</th><th class="left">নাম</th>${months.map(m => `<th>${m}</th>`).join("")}<th>মোট</th></tr></thead><tbody>`;
+      for (const d of state.drivers) {
+        let sum = 0;
+        const cells = months.map((_, idx) => {
+          const ym = `${year}-${String(idx + 1).padStart(2, "0")}`;
+          const c = Object.values(state.attendance[ym]?.[d.id] || {}).filter(v => v === "P").length;
+          sum += c;
+          return `<td>${c}</td>`;
+        }).join("");
+        html += `<tr><td><span class="badge">${esc(d.vehicleType || "রিকশা")}</span></td><td>${esc(d.id)}</td><td class="left">${esc(d.name)}</td>${cells}<td><b>${sum}</b></td></tr>`;
+      }
+      html += "</tbody>";
+      document.getElementById("annualTable").innerHTML = html;
+      document.getElementById("annualModal").classList.add("open");
+    }
+
+    function openPhoto(title, src) {
+      document.getElementById("photoTitle").textContent = title;
+      document.getElementById("photoImg").src = src;
+      document.getElementById("photoModal").classList.add("open");
+    }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function esc(s) {
       return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function openModal(title, src) {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalImg").src = src;
-      document.getElementById("photoModal").classList.add("open");
-    }
-    function closeModal() {
-      document.getElementById("photoModal").classList.remove("open");
-    }
-
     document.getElementById("monthPicker").value = state.month;
+    populateDayPicker();
+
     document.getElementById("monthPicker").onchange = e => {
       state.month = e.target.value;
+      populateDayPicker();
       saveState();
       render();
     };
+    document.getElementById("dayPicker").onchange = e => { activeDay = e.target.value; render(); };
     document.getElementById("searchInput").oninput = render;
+    document.getElementById("filterVehicle").onchange = render;
     document.getElementById("filterStatus").onchange = render;
+    document.getElementById("openDayReportBtn").onclick = openDayReport;
+    document.getElementById("openAnnualBtn").onclick = openAnnualModal;
+    document.getElementById("openAddModalBtn").onclick = () => {
+      if (state.drivers.length >= MAX_DRIVERS) return alert("সর্বোচ্চ ৬০০ জন চালক যুক্ত করা যাবে।");
+      document.getElementById("addDriverForm").reset();
+      document.getElementById("addModal").classList.add("open");
+    };
 
-    document.getElementById("addDriverBtn").onclick = () => {
-      if (state.drivers.length >= MAX_DRIVERS) {
-        alert("সর্বোচ্চ ৬০০ জন চালক যুক্ত করা যাবে।");
-        return;
-      }
-      const id = prompt("রিকসা নং:");
-      if (!id) return;
-      const name = prompt("নাম:");
-      if (!name) return;
-      const phone = prompt("মোবাইল নং:") || "";
-      const address = prompt("ঠিকানা:") || "";
-      state.drivers.push({ id: id.trim(), name: name.trim(), phone: phone.trim(), address: address.trim(), photo: "" });
+    document.getElementById("addDriverForm").onsubmit = e => {
+      e.preventDefault();
+      state.drivers.push({
+        vehicleType: document.getElementById("newVehicleType").value,
+        id: document.getElementById("newVehicleNo").value.trim(),
+        name: document.getElementById("newName").value.trim(),
+        phone: document.getElementById("newPhone").value.trim(),
+        address: document.getElementById("newAddress").value.trim(),
+        photo: ""
+      });
       saveState();
+      closeModal("addModal");
       render();
+    };
+
+    document.getElementById("exportCsvBtn").onclick = () => {
+      const year = state.month.split("-")[0];
+      const rows = [["গাড়ির ধরন","গাড়ি নং","নাম","মোবাইল","ঠিকানা","মাসিক হাজিরা","বার্ষিক হাজিরা"]];
+      for (const d of state.drivers) {
+        const mSum = Object.values(getMonthRec(state.month, d.id)).filter(v => v === "P").length;
+        const ySum = getYearTotal(year, d.id);
+        rows.push([d.vehicleType || "রিকশা", d.id, d.name, d.phone, d.address, mSum, ySum]);
+      }
+      const csv = "\uFEFF" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+      a.download = `vehicle_report_${state.month}.csv`;
+      a.click();
     };
 
     document.getElementById("exportJsonBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `rickshaw_attendance_${state.month}.json`;
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = `vehicle_backup_${state.month}.json`;
       a.click();
     };
 
     document.getElementById("importJsonInput").onchange = e => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
           state = JSON.parse(reader.result);
+          state.drivers = (state.drivers || []).map(d => ({ vehicleType: d.vehicleType || "রিকশা", ...d }));
           saveState();
           document.getElementById("monthPicker").value = state.month;
+          populateDayPicker();
           render();
-        } catch {
-          alert("সঠিক JSON ব্যাকআপ ফাইল নয়।");
-        }
+        } catch { alert("সঠিক JSON ফাইল নয়।"); }
       };
       reader.readAsText(file);
     };
@@ -458,6 +724,7 @@
       if (!confirm("সব লোকাল ডেটা মুছে ডেমো তালিকায় ফিরবেন?")) return;
       localStorage.removeItem(STORAGE_KEY);
       state = loadState();
+      populateDayPicker();
       render();
     };
 
